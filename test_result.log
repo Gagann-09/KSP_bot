@@ -1,0 +1,43 @@
+=== STDOUT ===
+======================================================================
+KSP Multi-Agent System – Test Suite
+======================================================================
+
+[TEST] TEST 1 (Structured / SQL)
+   Query: Who is the investigating officer for FIR-2026-003?
+--------------------------------------------------
+[ROUTER] Router classified as: STRUCTURED
+   [SQL] Generated SQL: SELECT T2.name FROM FIR_Records AS T1 INNER JOIN Officers AS T2 ON T1.officer = T2.badge_id WHERE T1.fir_number = 'FIR-2026-003'
+   Response: Based on the FIR records, the investigating officer for FIR-2026-003 is Inspector Syed Ali.
+
+======================================================================
+
+[TEST] TEST 2 (Unstructured / RAG)
+   Query: Describe the suspects in the vehicle theft at Indiranagar.
+--------------------------------------------------
+[ROUTER] Router classified as: UNSTRUCTURED
+   Response: Based on the provided case diaries, we have the following information regarding the suspects in the vehicle theft at Indiranagar:
+
+Unfortunately, there is no direct mention of the suspects in the vehicle theft at Indiranagar (FIR-2026-001) in the provided case diaries. However, we can infer some information from the other cases.
+
+The case diary FIR-2026-001 mentions two suspects on a black Pulsar, with one wearing a red helmet, involved in the theft of a Royal Enfield Classic 350 (KA-01-AB-1234) parked outside a cafe in Indiranagar. However, there is no further description of the suspects.
+
+The case diary FIR-2026-005 mentions a known offender whose fingerprints were lifted from a window pane during a break-in at a ground-floor apartment. However, there is no connection established between this case and the vehicle theft at Indiranagar.
+
+The case diary FIR-2026-003 mentions two men on a scooter involved in a chain snatching incident, but this case is closed after the suspects were apprehended in a related checkpoint stop. There is no connection established between this case and the vehicle theft at Indiranagar.
+
+In summary, while we have some information about the suspects in the vehicle theft at Indiranagar (FIR-2026-001), it is limited to the fact that there were two suspects on a black Pulsar, with one wearing a red helmet. Further investigation is required to gather more information about the suspects.
+
+Cited sources:
+- FIR-2026-001: Vehicle theft at Indiranagar
+- FIR-2026-005: Break-in at a ground-floor apartment
+- FIR-2026-003: Chain snatching incident
+
+======================================================================
+[PASS] All tests completed.
+
+=== STDERR (last 3 lines) ===
+- UNEXPECTED[3m	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+C:\Users\gagan\OneDrive\Desktop\KSP_bot\backend\agents\rag_agent.py:35: LangChainDeprecationWarning: The class `Chroma` was deprecated in LangChain 0.2.9 and will be removed in 1.0. An updated version of the class exists in the `langchain-chroma package and should be used instead. To use it run `pip install -U `langchain-chroma` and import as `from `langchain_chroma import Chroma``.
+  vectorstore = Chroma(
+=== EXIT CODE: 0 ===

@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+langchain
+langchain-groq
+chromadb
+sentence-transformers
+deep-translator
+elevenlabs

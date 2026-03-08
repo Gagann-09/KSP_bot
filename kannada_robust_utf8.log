@@ -1,0 +1,60 @@
+﻿venv\Scripts\python : Warning: You 
+are sending unauthenticated 
+requests to the HF Hub. Please set 
+a HF_TOKEN to enable higher rate 
+limits and faster downloads.
+At line:1 char:110
++ ... NG="utf-8"; 
+venv\Scripts\python 
+test_runner_robust.py > 
+kannada_robus ...
++                 ~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo          : NotS 
+   pecified: (Warning: You ar...s  
+  ter downloads.:String) [], Rem   
+ oteException
+    + FullyQualifiedErrorId : Nati 
+   veCommandError
+ 
+
+Loading weights:   0%|          | 
+0/103 [00:00<?, ?it/s]
+Loading weights: 100%|ΓûêΓûêΓûêΓûêΓ
+ûêΓûêΓûêΓûêΓûêΓûê| 103/103 
+[00:00<00:00, 2186.49it/s]
+[1mBertModel LOAD REPORT[0m 
+from: sentence-transformers/all-Min
+iLM-L6-v2
+Key                     | Status   
+  |  | 
+------------------------+----------
+--+--+-
+embeddings.position_ids | 
+UNEXPECTED |  | 
+
+[3mNotes:
+- UNEXPECTED[3m	:can be ignored 
+when loading from different 
+task/architecture; not ok if you 
+expect identical arch.[0m
+INFO:     Started server process 
+[20512]
+INFO:     Waiting for application 
+startup.
+INFO:     Application startup 
+complete.
+INFO:     Uvicorn running on 
+http://127.0.0.1:8005 (Press 
+CTRL+C to quit)
+INFO:     127.0.0.1:24911 - "GET /health HTTP/1.1" 200 OK
+[ROUTER] Router classified as: STRUCTURED
+   [SQL] Generated SQL: SELECT COUNT(fir_number) FROM FIR_Records WHERE status = 'Open';
+INFO:     127.0.0.1:24912 - "POST /chat HTTP/1.1" 200 OK
+Starting uvicorn server...
+Waiting for port 8005 to open...
+Server is UP! Sending Kannada query...
+STATUS CODE: 200
+JSON: {'response': 'α▓Æα▓ªα▓ùα▓┐α▓╕α▓┐α▓ª α▓«α▓╛α▓╣α▓┐α▓ñα▓┐α▓» α▓åα▓ºα▓╛α▓░α▓ª α▓«α│çα▓▓α│å, α▓¿α▓«α│ìα▓« α▓ªα▓╛α▓ûα▓▓α│åα▓ùα▓│α▓▓α│ìα▓▓α▓┐ α▓¬α│ìα▓░α▓╕α│ìα▓ñα│üα▓ñ 2 α▓ñα│åα▓░α│åα▓ª α▓Äα▓½α│ì\u200cα▓Éα▓åα▓░α│ì\u200cα▓ùα▓│α▓┐α▓╡α│å.'}
+Shutting down...

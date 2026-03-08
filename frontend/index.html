@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KSP AI — Criminal Intelligence Platform</title>
+    <meta name="description"
+        content="Karnataka State Police AI-powered multi-agent criminal intelligence system with knowledge graph visualization." />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwindcss.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { DEFAULT: '#001f3f', light: '#002b57', dark: '#00152b' },
+                        gold: { DEFAULT: '#FFD700', dim: '#b89b00' },
+                        cyan: { DEFAULT: '#00f2ff', dim: '#00b8c2' },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        /* ── KSP Design Tokens ── */
+        :root {
+            --navy: #001f3f;
+            --navy-light: #002b57;
+            --navy-dark: #00152b;
+            --gold: #FFD700;
+            --cyan: #00f2ff;
+            --glass-bg: rgba(0, 31, 63, 0.55);
+            --glass-border: rgba(0, 242, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            background: var(--navy-dark);
+        }
+
+        /* ── Glassmorphism ── */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px) saturate(1.4);
+            -webkit-backdrop-filter: blur(18px) saturate(1.4);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* ── Custom Scrollbar ── */
+        .chat-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 242, 255, 0.25);
+            border-radius: 10px;
+        }
+
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 242, 255, 0.45);
+        }
+
+        /* ── Typing indicator ── */
+        .typing-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--cyan);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+                opacity: 0.4;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── Message bubbles ── */
+        .msg-user {
+            background: linear-gradient(135deg, rgba(0, 242, 255, 0.12), rgba(0, 242, 255, 0.04));
+            border-left: 3px solid var(--cyan);
+        }
+
+        .msg-ai {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.08), rgba(255, 215, 0, 0.02));
+            border-left: 3px solid var(--gold);
+        }
+
+        /* ── Markdown inside messages ── */
+        .msg-content h1,
+        .msg-content h2,
+        .msg-content h3 {
+            color: var(--gold);
+            margin: 0.6em 0 0.3em;
+            font-weight: 600;
+        }
+
+        .msg-content h1 {
+            font-size: 1.15rem;
+        }
+
+        .msg-content h2 {
+            font-size: 1.05rem;
+        }
+
+        .msg-content h3 {
+            font-size: 0.95rem;
+        }
+
+        .msg-content p {
+            margin: 0.35em 0;
+            line-height: 1.65;
+        }
+
+        .msg-content strong {
+            color: var(--gold);
+        }
+
+        .msg-content code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0, 242, 255, 0.08);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: var(--cyan);
+        }
+
+        .msg-content pre {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 0.5em 0;
+        }
+
+        .msg-content pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .msg-content ul,
+        .msg-content ol {
+            padding-left: 1.4em;
+            margin: 0.4em 0;
+        }
+
+        .msg-content li {
+            margin: 0.2em 0;
+        }
+
+        .msg-content a {
+            color: var(--cyan);
+            text-decoration: underline;
+        }
+
+        /* ── Glow animations ── */
+        @keyframes subtlePulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px rgba(0, 242, 255, 0.05);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(0, 242, 255, 0.15);
+            }
+        }
+
+        .glow-pulse {
+            animation: subtlePulse 3s ease-in-out infinite;
+        }
+
+        /* ── Mic Listening Animation ── */
+        @keyframes micPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(0, 242, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0);
+            }
+        }
+
+        .mic-listening {
+            animation: micPulse 1.5s infinite;
+        }
+
+        /* ── Send button hover ── */
+        .send-btn {
+            transition: all 0.25s ease;
+            box-shadow: 0 0 12px rgba(0, 242, 255, 0.15);
+        }
+
+        .send-btn:hover {
+            box-shadow: 0 0 22px rgba(0, 242, 255, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* ── Badge shimmer ── */
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center;
+            }
+
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        .badge-shimmer {
+            background: linear-gradient(90deg, var(--gold) 0%, #fff5c0 50%, var(--gold) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="font-sans text-gray-200 antialiased">
+
+    <!-- ═══════════ MAIN LAYOUT ═══════════ -->
+    <div class="flex h-screen w-screen">
+
+        <!-- ─── LEFT: Chat Panel (40%) ─── -->
+        <div class="w-[40%] flex flex-col border-r border-cyan/10 relative"
+            style="background: linear-gradient(180deg, #00152b 0%, #001f3f 100%);">
+
+            <!-- Header -->
+            <div class="glass flex items-center gap-3 px-5 py-4 border-b border-cyan/10">
+                <!-- KSP Badge -->
+                <div
+                    class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-gold/20 to-gold/5 border border-gold/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gold" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm font-semibold tracking-wide badge-shimmer">KSP AI COMMAND</h1>
+                    <p class="text-[11px] text-cyan/60 font-medium tracking-widest uppercase">Criminal Intelligence
+                        System</p>
+                </div>
+                <!-- Status pill -->
+                <div
+                    class="ml-auto flex items-center gap-1.5 text-[10px] font-medium text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-full border border-emerald-400/20">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+                    ONLINE
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto chat-scroll px-4 py-5 space-y-4">
+                <!-- Welcome message -->
+                <div class="msg-ai rounded-xl px-4 py-3">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-[10px] font-semibold tracking-wider text-gold/70 uppercase">KSP AI</span>
+                        <span class="text-[10px] text-gray-500">•</span>
+                        <span class="text-[10px] text-gray-500" id="welcome-time"></span>
+                    </div>
+                    <div class="msg-content text-sm text-gray-300 leading-relaxed">
+                        <p>Welcome, Officer. I am the <strong>KSP AI Criminal Intelligence System</strong>.</p>
+                        <p class="mt-2">I can help you with:</p>
+                        <ul class="mt-1">
+                            <li>🔍 FIR lookups &amp; case analysis</li>
+                            <li>📊 Crime pattern analysis</li>
+                            <li>👤 Officer information queries</li>
+                            <li>🧠 Knowledge graph exploration</li>
+                        </ul>
+                        <p class="mt-2 text-cyan/60 text-xs">Type your query below to begin.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing indicator (hidden by default) -->
+            <div id="typing-indicator" class="hidden px-5 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-cyan/50 uppercase tracking-wider font-medium">AI Analyzing</span>
+                    <div class="flex gap-1">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input bar -->
+            <div class="glass border-t border-cyan/10 px-4 py-3">
+                <form id="chat-form" class="flex gap-3 items-center">
+                    <select id="lang-select"
+                        class="bg-white/5 border border-cyan/10 rounded-xl px-3 py-2.5 text-sm text-gray-200 outline-none focus:border-cyan/30 focus:ring-1 focus:ring-cyan/20 transition-all duration-300 appearance-none cursor-pointer">
+                        <option value="en-IN">English</option>
+                        <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+                    </select>
+                    <button type="button" id="mic-btn" title="Start Voice Input"
+                        class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 border border-cyan/10 text-gray-400 hover:text-cyan hover:border-cyan/30 transition-all duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                    </button>
+                    <input id="chat-input" type="text"
+                        placeholder="Enter query — e.g. 'Show FIR details for case 2024-001'" autocomplete="off"
+                        class="flex-1 bg-white/5 border border-cyan/10 rounded-xl px-4 py-2.5 text-sm text-gray-200 placeholder-gray-500 outline-none focus:border-cyan/30 focus:ring-1 focus:ring-cyan/20 transition-all duration-300" />
+                    <button type="submit" id="send-btn"
+                        class="send-btn flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-cyan/20 to-cyan/5 border border-cyan/20 text-cyan hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ─── RIGHT: 3D Knowledge Graph (60%) ─── -->
+        <div class="w-[60%] relative flex flex-col"
+            style="background: radial-gradient(ellipse at center, #001f3f 0%, #00152b 70%, #000d1a 100%);">
+            <!-- Graph header overlay -->
+            <div class="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-6 py-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-cyan animate-pulse shadow-lg shadow-cyan/30"></div>
+                    <h2 class="text-xs font-semibold tracking-[0.2em] text-cyan/70 uppercase">Criminal Network Knowledge
+                        Graph</h2>
+                </div>
+                <div class="flex items-center gap-4 text-[10px] text-gray-500 tracking-wider uppercase">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-cyan/50"></span> Nodes
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-6 h-px bg-cyan/30"></span> Links
+                    </span>
+                </div>
+            </div>
+
+            <!-- Three.js Canvas -->
+            <div id="graph-container" class="w-full h-full"></div>
+
+            <!-- Stats overlay (bottom) -->
+            <div
+                class="absolute bottom-0 left-0 right-0 z-10 px-6 py-3 flex items-center gap-6 text-[10px] text-gray-500 tracking-wider">
+                <span id="node-count">NODES: 120</span>
+                <span id="edge-count">EDGES: —</span>
+                <span id="fps-counter">FPS: —</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="scene.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

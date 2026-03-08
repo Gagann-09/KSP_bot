@@ -1,0 +1,9 @@
+============================================================
+KSP AI API Test
+============================================================
+POST http://127.0.0.1:8000/chat
+Payload: {'message': 'How many cases are open?'}
+------------------------------------------------------------
+Status Code: 200
+Response JSON: {'response': 'Based on the provided query result, there is 1 case open in the FIR_Records database.'}
+============================================================

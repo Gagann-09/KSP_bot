@@ -1,0 +1,8 @@
+============================================================
+KSP AI API Kannada Test
+============================================================
+POST http://127.0.0.1:8003/chat
+Payload: {'message': 'ಎಷ್ಟು FIR ತೆರೆದಿವೆ?'}
+------------------------------------------------------------
+ERROR: HTTPConnectionPool(host='127.0.0.1', port=8003): Max retries exceeded with url: /chat (Caused by NewConnectionError("HTTPConnection(host='127.0.0.1', port=8003): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+============================================================
