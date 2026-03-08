@@ -8,7 +8,7 @@ import os
 
 from langchain_community.vectorstores import Chroma
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 
 # Paths
@@ -18,10 +18,7 @@ CHROMA_DB_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "chroma_db
 embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
 # LLM
-llm = ChatGroq(
-    model="llama-3.1-8b-instant",
-    temperature=0,
-)
+llm = ChatOpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY"), model="openrouter/free", temperature=0)
 
 
 def query_unstructured_data(user_input: str) -> str:

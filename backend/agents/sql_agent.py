@@ -8,17 +8,14 @@ import os
 import sqlite3
 
 from langchain_community.utilities import SQLDatabase
-from langchain_groq import ChatGroq
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 
 # Paths
 DB_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "ksp_records.db")
 
 # LLM
-llm = ChatGroq(
-    model="llama-3.1-8b-instant",
-    temperature=0,
-)
+llm = ChatOpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY"), model="openrouter/free", temperature=0)
 
 # Prompt to generate SQL from natural language
 SQL_GEN_PROMPT = ChatPromptTemplate.from_messages([

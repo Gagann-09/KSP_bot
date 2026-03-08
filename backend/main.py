@@ -42,6 +42,7 @@ app.add_middleware(
 
 class ChatRequest(BaseModel):
     message: str
+    voice_gender: str = "female"
 
 
 # Regex pattern for Kannada Unicode block
@@ -66,16 +67,17 @@ def health_check():
     return {"status": "KSP AI Backend Active"}
 
 
-def generate_audio_base64(text: str) -> str:
+def generate_audio_base64(text: str, gender: str) -> str:
     """
     Generate audio for the given text using ElevenLabs,
     supporting multilingual models like Kannada.
     Returns a base64 encoded audio string or None if it fails.
     """
     try:
+        voice_id = "Brian" if gender.lower() == "male" else "Rachel"
         audio_generator = elevenlabs_client.generate(
             text=text,
-            voice="Rachel",
+            voice=voice_id,
             model="eleven_multilingual_v2"
         )
         audio_bytes = b"".join(audio_generator)
@@ -100,7 +102,7 @@ def chat(request: ChatRequest):
 
         # Extract only the first sentence for audio generation
         short_summary = full_text_response.split('.')[0] + '.'
-        audio_base64 = generate_audio_base64(short_summary)
+        audio_base64 = generate_audio_base64(short_summary, request.voice_gender)
 
         return {"response": full_text_response, "is_kannada": is_kannada, "audio_base64": audio_base64}
     except Exception as e:

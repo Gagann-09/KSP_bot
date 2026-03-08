@@ -17,6 +17,27 @@
     const micBtn = document.getElementById('mic-btn');
 
     let voiceEnabled = true;
+    let currentController = null;
+    let currentAudio = null;
+
+    const stopBtn = document.getElementById('stopBtn');
+
+    function stopAnalysis() {
+        if (currentController) currentController.abort();
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        document.dispatchEvent(new Event('api_idle'));
+        if (stopBtn) stopBtn.style.display = 'none';
+        hideTyping();
+    }
+
+    if (stopBtn) stopBtn.addEventListener('click', stopAnalysis);
 
     // ── Set welcome timestamp ──
     if (welcomeTime) {
@@ -40,11 +61,11 @@
 
         if (audioBase64) {
             // Play ElevenLabs audio via Base64 string
-            const audio = new Audio("data:audio/mp3;base64," + audioBase64);
-            audio.onended = () => {
+            currentAudio = new Audio("data:audio/mp3;base64," + audioBase64);
+            currentAudio.onended = () => {
                 document.dispatchEvent(new Event('api_idle'));
             };
-            audio.play().catch(e => {
+            currentAudio.play().catch(e => {
                 console.warn("ElevenLabs Audio playback failed, retrying with fallback...", e);
                 playFallbackTTS(cleanText, isKannada);
             });
@@ -64,6 +85,17 @@
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = isKannada ? 'kn-IN' : 'en-IN';
+
+        const genderToggle = document.getElementById('genderToggle');
+        const gender = genderToggle ? genderToggle.value : 'female';
+        if (gender === 'male') {
+            utterance.pitch = 0.5; // Lower pitch for male
+            utterance.rate = 0.95; // Slightly slower
+        } else {
+            utterance.pitch = 1.1; // Higher pitch for female
+            utterance.rate = 1.0;
+        }
+
         utterance.onend = () => {
             document.dispatchEvent(new Event('api_idle'));
         };
@@ -133,19 +165,26 @@
 
     // ── Send message to backend ──
     async function sendMessage(message) {
+        stopAnalysis();
         appendMessage('user', message);
         showTyping();
 
-        // Trigger 3D pulse
-        if (typeof window.triggerPulse === 'function') {
-            window.triggerPulse();
-        }
+        if (stopBtn) stopBtn.style.display = 'flex';
+
+        // Trigger 3D cinematic alert
+        window.dispatchEvent(new Event('api_loading'));
 
         try {
+            const genderToggle = document.getElementById('genderToggle');
+            const voiceGender = genderToggle ? genderToggle.value : 'female';
+
+            currentController = new AbortController();
+
             const response = await fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message }),
+                body: JSON.stringify({ message, voice_gender: voiceGender }),
+                signal: currentController.signal
             });
 
             if (!response.ok) {
@@ -159,17 +198,26 @@
 
             if (voiceEnabled && data.response) {
                 speakResponse(data.response, data.is_kannada, data.audio_base64);
+            } else {
+                window.dispatchEvent(new Event('api_idle'));
             }
 
         } catch (error) {
             hideTyping();
+            if (error.name === 'AbortError') {
+                console.log('Analysis stopped by user');
+                return;
+            }
             console.error('Chat error:', error);
+            window.dispatchEvent(new Event('api_idle'));
 
             const errorMsg = error.message.includes('Failed to fetch')
                 ? '⚠️ **Connection Error**: Unable to reach the backend server.\n\nMake sure the backend is running:\n```\nuvicorn backend.main:app --reload\n```'
                 : `⚠️ **Error**: ${error.message}`;
 
             appendMessage('ai', errorMsg);
+        } finally {
+            if (stopBtn) stopBtn.style.display = 'none';
         }
     }
 

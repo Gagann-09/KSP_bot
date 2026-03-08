@@ -4,17 +4,15 @@ Classifies user intent and dispatches to the appropriate agent
 (SQL for structured data, RAG for unstructured case diaries).
 """
 
-from langchain_groq import ChatGroq
+import os
+from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 
 from backend.agents.sql_agent import query_structured_data
 from backend.agents.rag_agent import query_unstructured_data
 
 # LLM for routing
-llm = ChatGroq(
-    model="llama-3.1-8b-instant",
-    temperature=0,
-)
+llm = ChatOpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY"), model="openrouter/free", temperature=0)
 
 ROUTER_PROMPT = ChatPromptTemplate.from_messages([
     (
